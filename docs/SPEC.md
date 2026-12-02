@@ -32,6 +32,10 @@ Seerr ──POST /webhook──▶ Fastify ──▶ Zod payload ──▶ forma
 - `Notifier` is an interface; the HTTP layer never talks to Baileys directly. This keeps the
   webhook path fully testable with a fake notifier.
 - WhatsApp session state (Baileys multi-file auth state) lives in `DATA_DIR` (`/data` in Docker).
+- The socket announces the WhatsApp Web revision served live by `web.whatsapp.com`
+  (`fetchLatestWaWebVersion()`), and only falls back to the constant published by Baileys when
+  it cannot be read: that constant lags behind WhatsApp rollouts, and WhatsApp refuses outdated
+  revisions (outage of 30 Nov – 1 Dec 2026, Baileys issue #2943).
 
 ## Seerr webhook payload
 
@@ -68,7 +72,7 @@ Realistic samples live in [`test/fixtures/seerr/`](../test/fixtures/seerr/).
     reconnection (`503`), and at most 20 s for WhatsApp to accept the message (`502`).
   - `/readyz` reflecting the WhatsApp connection state (`/healthz` stays process liveness).
   - `DRY_RUN=true` logs messages instead of sending them.
-  - Baileys pinned exactly (`7.0.0-rc14`, the v7 line is still in release candidate).
+  - Baileys pinned exactly (`7.0.0` since v1.0.1).
 - [x] **M3 – Group discovery**: when `WHATSAPP_GROUP_JID` is unset, print the groups the account
       belongs to (JID, name, members) once connected; when it is set, warn if the account is not a
       member. `GET /groups` (same Bearer secret as the webhook) returns the list as JSON.

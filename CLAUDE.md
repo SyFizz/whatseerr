@@ -118,11 +118,14 @@ docs/SPEC.md               scope, decisions, milestones
 
 ## Baileys notes
 
-- Package `baileys` (v7, ESM), pinned to an exact version: the v7 line is still in release
-  candidate and breaking changes are frequent. Read the changelog and rerun a real pairing before
-  bumping it (Dependabot PRs for `baileys` must not be merged blindly).
+- Package `baileys` (v7, ESM), pinned to an exact version: breaking changes are frequent. Read
+  the changelog and rerun a real pairing before bumping it (Dependabot PRs for `baileys` must not
+  be merged blindly).
 - Auth state lives in `<DATA_DIR>/auth` (`useMultiFileAuthState` + `makeCacheableSignalKeyStore`).
   This directory is equivalent to a password: git-ignored, Docker volume, never logged.
+- The announced WhatsApp Web revision comes from `resolveWaVersion()` (live `sw.js` first, Baileys
+  constant as fallback). Never go back to `fetchLatestBaileysVersion()` alone: its constant lags
+  behind WhatsApp and outdated revisions are refused.
 - Never call `socket.logout()` on shutdown: it unlinks the device. Use `socket.end()`.
 - Only one process may use a session: a second socket with the same credentials kicks the first
   (`connectionReplaced`). Never open a second connection (e.g. from a CLI) next to the server.
